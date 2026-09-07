@@ -99,9 +99,10 @@
     "winston": "^3.13.0"
   },
   "resolutions": {
+    "better-sqlite3": "13.2.0",
     "**/graphql-request/form-data": "3.0.4",
     "form-data": "4.0.4",
-    "better-sqlite3": "13.2.0"
+    "axios": "^1.18.0"
   },
   "devDependencies": {
     "@eslint/js": "9",
