@@ -11,7 +11,7 @@
 # - Uses a modified entrypoint that handles arbitrary UID scenarios
 
 # Setup base image
-FROM ubuntu:noble-20260930.1 AS base
+FROM ubuntu:noble-20261120.1 AS base
 
 # Build arguments
 ARG ARG_UID=1000
@@ -25,6 +25,8 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # Install system dependencies
 # hadolint ignore=DL3008,DL3013
 RUN DEBIAN_FRONTEND=noninteractive apt-get update && \
+    # The dated base tag lags noble's security updates; take them at build.
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -yq && \
     DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends \
         unzip curl gnupg libgfortran5 libgbm1 tzdata netcat-openbsd \
         libasound2t64 libatk1.0-0 libc6 libcairo2 libcups2 libdbus-1-3 libexpat1 libfontconfig1 \
@@ -104,6 +106,8 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # Install system dependencies
 # hadolint ignore=DL3008,DL3013
 RUN DEBIAN_FRONTEND=noninteractive apt-get update && \
+    # The dated base tag lags noble's security updates; take them at build.
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -yq && \
     DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends \
         unzip curl gnupg libgfortran5 libgbm1 tzdata netcat-openbsd \
         libasound2t64 libatk1.0-0 libc6 libcairo2 libcups2 libdbus-1-3 libexpat1 libfontconfig1 \
