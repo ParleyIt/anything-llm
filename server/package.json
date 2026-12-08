@@ -63,7 +63,7 @@
     "fix-path": "^4.0.0",
     "graphql": "^16.7.1",
     "image-size": "^2.0.4",
-    "joi": "^17.13.8",
+    "joi": "^17.13.9",
     "joi-password-complexity": "^5.2.0",
     "js-tiktoken": "^1.0.8",
     "jsdom": "26.1.0",
