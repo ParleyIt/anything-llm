@@ -147,6 +147,11 @@ WORKDIR /app
 FROM build AS backend-build
 COPY --chown=anythingllm:anythingllm ./server /app/server/
 WORKDIR /app/server
+# better-sqlite3 13 (Prisma 7's SQLite driver) has a binding.gyp and no install script, so yarn
+# runs node-gyp rebuild on it, and this image has no C toolchain (no build-essential). The package
+# ships N-API prebuilds and loads one when nothing was compiled, so node-gyp's make is a no-op here.
+# An ARG reaches this stage's RUN steps only, not the final image.
+ARG MAKE=true
 # The image ships only the generated Prisma client; prisma/migrate.js applies migrations at boot.
 # The Prisma CLI stays a server dependency for bare metal and cloud installs, which run it directly, so it is
 # dropped from package.json only here. A one-off npx copy generates the client and is removed in this same layer,
