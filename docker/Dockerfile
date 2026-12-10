@@ -30,19 +30,6 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get update && \
     apt-get update && \
     # Install node and yarn
     apt-get install -yq --no-install-recommends nodejs && \
-    # Replace the npm that ships with nodejs; its bundled tar, pacote and sigstore
-    # have advisories. npm stays because the entrypoint runs prisma through npx.
-    npm install -g npm@11.21.1 && \
-    # npm 11.21.1 still bundles undici 6.29.0. Swap in the patched release until
-    # an npm release ships it.
-    NPM_MODULES="$(npm root -g)/npm/node_modules" && \
-    for pkg in undici@6.29.1; do \
-        tgz="$(npm pack "$pkg" --silent)" && \
-        rm -rf "${NPM_MODULES:?}/${pkg%@*}" && mkdir -p "$NPM_MODULES/${pkg%@*}" && \
-        tar -xzf "$tgz" --no-same-owner --strip-components=1 -C "$NPM_MODULES/${pkg%@*}" && \
-        rm "$tgz" || exit 1; \
-    done && \
-    npm cache clean --force && \
     curl -LO https://github.com/yarnpkg/yarn/releases/download/v1.22.19/yarn_1.22.19_all.deb \
         && dpkg -i yarn_1.22.19_all.deb \
         && rm yarn_1.22.19_all.deb && \
@@ -104,19 +91,6 @@ RUN DEBIAN_FRONTEND=noninteractive apt-get update && \
     apt-get update && \
     # Install node and yarn
     apt-get install -yq --no-install-recommends nodejs && \
-    # Replace the npm that ships with nodejs; its bundled tar, pacote and sigstore
-    # have advisories. npm stays because the entrypoint runs prisma through npx.
-    npm install -g npm@11.21.1 && \
-    # npm 11.21.1 still bundles undici 6.29.0. Swap in the patched release until
-    # an npm release ships it.
-    NPM_MODULES="$(npm root -g)/npm/node_modules" && \
-    for pkg in undici@6.29.1; do \
-        tgz="$(npm pack "$pkg" --silent)" && \
-        rm -rf "${NPM_MODULES:?}/${pkg%@*}" && mkdir -p "$NPM_MODULES/${pkg%@*}" && \
-        tar -xzf "$tgz" --no-same-owner --strip-components=1 -C "$NPM_MODULES/${pkg%@*}" && \
-        rm "$tgz" || exit 1; \
-    done && \
-    npm cache clean --force && \
     curl -LO https://github.com/yarnpkg/yarn/releases/download/v1.22.19/yarn_1.22.19_all.deb \
         && dpkg -i yarn_1.22.19_all.deb \
         && rm yarn_1.22.19_all.deb && \
@@ -202,6 +176,14 @@ USER anythingllm
 FROM backend-build AS production-build
 WORKDIR /app
 COPY --chown=anythingllm:anythingllm --from=frontend-build /app/frontend/dist /app/server/public
+
+# npm is needed only to build: a dependency's preinstall runs it. Its bundled tar
+# has advisories that only tar 8 fixes, and npm can't use tar 8 yet, so the
+# image ships without npm. Nothing needs it at runtime: the entrypoint migrates
+# with node prisma/migrate.js.
+USER root
+RUN rm -rf /usr/lib/node_modules/npm /usr/bin/npm /usr/bin/npx
+USER anythingllm
 
 # Setup the environment
 ENV NODE_ENV=production
