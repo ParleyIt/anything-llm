@@ -11,7 +11,7 @@
 # - Uses a modified entrypoint that handles arbitrary UID scenarios
 
 # Setup base image
-FROM ubuntu:noble-20261120.1 AS base
+FROM ubuntu:noble-20261214 AS base
 
 # Build arguments
 ARG ARG_UID=1000
